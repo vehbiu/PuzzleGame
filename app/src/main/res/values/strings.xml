@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Puzzle Game</string>
+    <string name="background_design">Background Design</string>
+    <string name="play_easy_mode">Play Easy Mode</string>
+    <string name="play_medium_mode">Play Medium Mode</string>
+    <string name="play_hard_mode">Play Hard Mode</string>
+</resources>
