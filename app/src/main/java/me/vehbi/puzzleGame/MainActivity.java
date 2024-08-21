@@ -11,6 +11,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import me.vehbi.puzzleGame.activity.GameActivity;
 import me.vehbi.puzzleGame.enums.Difficulty;
+import me.vehbi.puzzleGame.view.BallView;
 
 public class MainActivity extends AppCompatActivity {
     private void start(Difficulty difficulty) {
