@@ -24,7 +24,7 @@ public class GameActivity extends AppCompatActivity {
 
         BallView ballView = findViewById(R.id.ball_view);
 //        ballView.init();
-        ballView.setColor("EASY".equals(difficulty.name()) ? 0xFF00FF00 : "MEDIUM".equals(difficulty.name()) ? 0xFFFFFF00 : 0xFFFF0000);
+//        ballView.setColor("EASY".equals(difficulty.name()) ? 0xFF00FF00 : "MEDIUM".equals(difficulty.name()) ? 0xFFFFFF00 : 0xFFFF0000);
         // Enable edge-to-edge if necessary
         EdgeToEdge.enable(this);
     }

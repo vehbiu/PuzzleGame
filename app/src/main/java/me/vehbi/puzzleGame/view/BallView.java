@@ -8,6 +8,7 @@ import android.util.AttributeSet;
 import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewTreeObserver;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +16,7 @@ import java.util.Random;
 
 public class BallView extends View {
 
-    private static final int BALL_COUNT = 10; // Number of balls
+    private static final int BALL_COUNT = 50; // Number of balls
     private static final int MIN_RADIUS = 30;
     private static final int MAX_RADIUS = 80;
     private final Paint paint = new Paint();
@@ -35,6 +36,21 @@ public class BallView extends View {
     public BallView(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
         init();
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+            @Override
+            public void onGlobalLayout() {
+                // Remove the listener to prevent multiple calls
+                getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                if (circles.isEmpty()) {
+                    generateNonOverlappingCircles();
+                }
+            }
+        });
     }
 
     @Override
@@ -59,16 +75,18 @@ public class BallView extends View {
         invalidate();
     }
 
-    public void init() {
+    private void init() {
         paint.setColor(Color.RED); // Set the default color for balls
         paint.setStyle(Paint.Style.FILL); // Fill the balls
-        generateNonOverlappingCircles();
     }
 
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        this.init();
+        int width = getWidth();
+        int height = getHeight();
+        Log.d("BallView", "onDraw - Width: " + width + ", Height: " + height);
+
         for (Circle circle : circles) {
             paint.setColor(circle.color); // Set color for each circle
             canvas.drawCircle(circle.cx, circle.cy, circle.radius, paint);
@@ -79,36 +97,44 @@ public class BallView extends View {
         circles.clear();
         int width = getWidth();
         int height = getHeight();
+        Log.d("BallView", "Initial Width: " + width + ", Initial Height: " + height);
+
+        if (width == 0 || height == 0) {
+            width = ((View)getParent()).getWidth();
+            height = ((View)getParent()).getHeight();
+            Log.d("BallView", "Adjusted Width: " + width + ", Adjusted Height: " + height);
+        }
 
         for (int i = 0; i < BALL_COUNT; i++) {
-            float cx = random.nextFloat() * width;
-            float cy = random.nextFloat() * height;
-            float radius = MIN_RADIUS + random.nextFloat() * (MAX_RADIUS - MIN_RADIUS);
-            int color = randomColor();
-            Circle circle = new Circle(cx, cy, radius, color);
+            boolean overlap;
+            Circle circle;
+            do {
+                float cx = random.nextFloat() * (width - MAX_RADIUS * 2) + MAX_RADIUS;
+                float cy = random.nextFloat() * (height - MAX_RADIUS * 2) + MAX_RADIUS;
+                float radius = MIN_RADIUS + random.nextFloat() * (MAX_RADIUS - MIN_RADIUS);
+                int color = randomColor();
+                circle = new Circle(cx, cy, radius, color);
+                overlap = isCircleOverlapping(circle);
+            } while (overlap);
 
-            if (isCircleOverlapping(circle)) {
-                i--; // Retry the current iteration
-                Log.d("BallView", "Overlapping circle detected at (" + cx + ", " + cy + ") with radius " + radius + ", retrying...");
-            } else {
-                circles.add(circle);
-            }
+            circles.add(circle);
         }
+        invalidate(); // Redraw the view with new circles
     }
 
     private boolean isCircleOverlapping(Circle circle) {
-//        for (Circle c : circles) {
-//            float dx = c.cx - circle.cx;
-//            float dy = c.cy - circle.cy;
-//            float distance = (float) Math.sqrt(dx * dx + dy * dy);
-//            if (distance < c.radius + circle.radius) {
-//                Log.d("BallView", "Overlap detected between circle at (" + circle.cx + ", " + circle.cy + ") and existing circle at (" + c.cx + ", " + c.cy + ")");
-//                return true;
-//            }
-//        }
-        return false;
+        for (Circle c : circles) {
+            float dx = c.cx - circle.cx;
+            float dy = c.cy - circle.cy;
+            float distance = (float) Math.sqrt(dx * dx + dy * dy);
+            if (distance < c.radius + circle.radius) {
+                // Log overlap detection for debugging
+                Log.d("BallView", "Overlap detected between circle at (" + c.cx + ", " + c.cy + ") and new circle at (" + circle.cx + ", " + circle.cy + ")");
+                return true; // Found an overlap
+            }
+        }
+        return false; // No overlap
     }
-
 
     public void flashPattern() {
         // Example pattern: change colors of the circles randomly for a flash effect
@@ -135,12 +161,15 @@ public class BallView extends View {
             this.color = color;
         }
 
-//        onClick
+        public void setColor(int color) {
+            this.color = color;
+        }
+
         public void onClick(View v) {
             Log.d("BallView", "Circle clicked at (" + cx + ", " + cy + ")");
-            ((BallView) v).flashPattern();
+            this.color = Color.YELLOW;
+            v.invalidate();
+//            ((BallView) v).flashPattern();
         }
-//            flashPattern();
-
     }
 }
