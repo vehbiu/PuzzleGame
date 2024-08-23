@@ -1,21 +1,28 @@
 package me.vehbi.puzzleGame.view;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.os.Handler;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewTreeObserver;
+import android.view.animation.AccelerateDecelerateInterpolator;
+import android.view.animation.LinearInterpolator;
+
+import androidx.vectordrawable.graphics.drawable.ArgbEvaluator;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
 public class BallView extends View {
-
+    private final static int START_COLOR = Color.rgb(167, 35, 58);
+    private final static int ANIM_COLOR = Color.rgb(255, 255, 255);
     private static final int BALL_COUNT = 50; // Number of balls
     private static final int MIN_RADIUS = 30;
     private static final int MAX_RADIUS = 80;
@@ -100,8 +107,8 @@ public class BallView extends View {
         Log.d("BallView", "Initial Width: " + width + ", Initial Height: " + height);
 
         if (width == 0 || height == 0) {
-            width = ((View)getParent()).getWidth();
-            height = ((View)getParent()).getHeight();
+            width = ((View) getParent()).getWidth();
+            height = ((View) getParent()).getHeight();
             Log.d("BallView", "Adjusted Width: " + width + ", Adjusted Height: " + height);
         }
 
@@ -112,8 +119,7 @@ public class BallView extends View {
                 float cx = random.nextFloat() * (width - MAX_RADIUS * 2) + MAX_RADIUS;
                 float cy = random.nextFloat() * (height - MAX_RADIUS * 2) + MAX_RADIUS;
                 float radius = MIN_RADIUS + random.nextFloat() * (MAX_RADIUS - MIN_RADIUS);
-                int color = randomColor();
-                circle = new Circle(cx, cy, radius, color);
+                circle = new Circle(cx, cy, radius, Color.rgb(167, 35, 58));
                 overlap = isCircleOverlapping(circle);
             } while (overlap);
 
@@ -167,9 +173,21 @@ public class BallView extends View {
 
         public void onClick(View v) {
             Log.d("BallView", "Circle clicked at (" + cx + ", " + cy + ")");
-            this.color = Color.YELLOW;
-            v.invalidate();
-//            ((BallView) v).flashPattern();
+            this.flash(v);
+        }
+
+        public void flash(final View v) {
+            ValueAnimator colorAnimation = ValueAnimator.ofArgb(START_COLOR, ANIM_COLOR, START_COLOR);
+            colorAnimation.setDuration(750); // Animation duration in milliseconds
+//            colorAnimation.setInterpolator(new LinearInterpolator()); // Smooth transition
+            colorAnimation.setInterpolator(new AccelerateDecelerateInterpolator());
+
+            colorAnimation.addUpdateListener(animator -> {
+                Circle.this.color = (int) animator.getAnimatedValue();
+                v.invalidate(); // Request a redraw of the view
+            });
+
+            colorAnimation.start();
         }
     }
 }
