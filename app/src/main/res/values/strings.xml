@@ -1,7 +1,14 @@
 <resources>
-    <string name="app_name">Puzzle Game</string>
+    <string name="app_name">🤔Memory Puzzle</string>
     <string name="background_design">Background Design</string>
     <string name="play_easy_mode">Play Easy Mode</string>
     <string name="play_medium_mode">Play Medium Mode</string>
     <string name="play_hard_mode">Play Hard Mode</string>
+    <string name="next_level">Next Level</string>
+    <string name="click_the_button_to_begin">Click the button to begin</string>
+    <string name="level_indicator">Level: %1$d</string>
+    <string name="game_over">Game Over!</string>
+    <string name="better_luck_next_time">Better Luck Next Time! 🤡</string>
+    <string name="retry">Retry</string>
+    <string name="main_menu">Main Menu</string>
 </resources>

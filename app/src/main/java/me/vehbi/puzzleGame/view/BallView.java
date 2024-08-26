@@ -14,26 +14,27 @@ import android.view.ViewTreeObserver;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.view.animation.LinearInterpolator;
 
-import androidx.vectordrawable.graphics.drawable.ArgbEvaluator;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+import me.vehbi.puzzleGame.game.Circle;
+
 public class BallView extends View {
-    private final static int START_COLOR = Color.rgb(167, 35, 58);
-    private final static int ANIM_COLOR = Color.rgb(255, 255, 255);
-    private static final int BALL_COUNT = 50; // Number of balls
     private static final int MIN_RADIUS = 30;
     private static final int MAX_RADIUS = 80;
     private final Paint paint = new Paint();
     private final Random random = new Random();
     private final List<Circle> circles = new ArrayList<>();
 
+    private int width = 0;
+    private int height = 0;
+
     public BallView(Context context) {
         super(context);
         init();
     }
+
 
     public BallView(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -45,19 +46,32 @@ public class BallView extends View {
         init();
     }
 
-    @Override
-    protected void onAttachedToWindow() {
-        super.onAttachedToWindow();
+    public void init() {
+        init(10);
+    }
+
+    public void init(int n) {
+        paint.setColor(Color.RED); // Set the default color for balls
+        paint.setStyle(Paint.Style.FILL); // Fill the balls
         getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
             @Override
             public void onGlobalLayout() {
+                // Ensure dimensions are available
+                width = getWidth();
+                height = getHeight();
+                generateNonOverlappingCircles(n); // Example: generate 10 circles
                 // Remove the listener to prevent multiple calls
                 getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                if (circles.isEmpty()) {
-                    generateNonOverlappingCircles();
-                }
             }
         });
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        width = w;
+        height = h;
+        generateNonOverlappingCircles(10); // Example: generate 10 circles
     }
 
     @Override
@@ -77,42 +91,27 @@ public class BallView extends View {
         return super.onTouchEvent(event);
     }
 
+    public List<Circle> getCircles() {
+        return circles;
+    }
+
     public void setColor(int color) {
         paint.setColor(color);
         invalidate();
     }
 
-    private void init() {
-        paint.setColor(Color.RED); // Set the default color for balls
-        paint.setStyle(Paint.Style.FILL); // Fill the balls
-    }
-
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        int width = getWidth();
-        int height = getHeight();
-        Log.d("BallView", "onDraw - Width: " + width + ", Height: " + height);
-
         for (Circle circle : circles) {
             paint.setColor(circle.color); // Set color for each circle
             canvas.drawCircle(circle.cx, circle.cy, circle.radius, paint);
         }
     }
 
-    private void generateNonOverlappingCircles() {
+    private void generateNonOverlappingCircles(int n) {
         circles.clear();
-        int width = getWidth();
-        int height = getHeight();
-        Log.d("BallView", "Initial Width: " + width + ", Initial Height: " + height);
-
-        if (width == 0 || height == 0) {
-            width = ((View) getParent()).getWidth();
-            height = ((View) getParent()).getHeight();
-            Log.d("BallView", "Adjusted Width: " + width + ", Adjusted Height: " + height);
-        }
-
-        for (int i = 0; i < BALL_COUNT; i++) {
+        for (int i = 0; i < n; i++) {
             boolean overlap;
             Circle circle;
             do {
@@ -134,7 +133,6 @@ public class BallView extends View {
             float dy = c.cy - circle.cy;
             float distance = (float) Math.sqrt(dx * dx + dy * dy);
             if (distance < c.radius + circle.radius) {
-                // Log overlap detection for debugging
                 Log.d("BallView", "Overlap detected between circle at (" + c.cx + ", " + c.cy + ") and new circle at (" + circle.cx + ", " + circle.cy + ")");
                 return true; // Found an overlap
             }
@@ -143,7 +141,6 @@ public class BallView extends View {
     }
 
     public void flashPattern() {
-        // Example pattern: change colors of the circles randomly for a flash effect
         for (Circle circle : circles) {
             circle.color = randomColor();
         }
@@ -154,40 +151,4 @@ public class BallView extends View {
         return Color.rgb(random.nextInt(256), random.nextInt(256), random.nextInt(256));
     }
 
-    private static class Circle {
-        float cx;
-        float cy;
-        float radius;
-        int color;
-
-        Circle(float cx, float cy, float radius, int color) {
-            this.cx = cx;
-            this.cy = cy;
-            this.radius = radius;
-            this.color = color;
-        }
-
-        public void setColor(int color) {
-            this.color = color;
-        }
-
-        public void onClick(View v) {
-            Log.d("BallView", "Circle clicked at (" + cx + ", " + cy + ")");
-            this.flash(v);
-        }
-
-        public void flash(final View v) {
-            ValueAnimator colorAnimation = ValueAnimator.ofArgb(START_COLOR, ANIM_COLOR, START_COLOR);
-            colorAnimation.setDuration(750); // Animation duration in milliseconds
-//            colorAnimation.setInterpolator(new LinearInterpolator()); // Smooth transition
-            colorAnimation.setInterpolator(new AccelerateDecelerateInterpolator());
-
-            colorAnimation.addUpdateListener(animator -> {
-                Circle.this.color = (int) animator.getAnimatedValue();
-                v.invalidate(); // Request a redraw of the view
-            });
-
-            colorAnimation.start();
-        }
-    }
 }
