@@ -21,8 +21,10 @@ import java.util.Random;
 import me.vehbi.puzzleGame.game.Circle;
 
 public class BallView extends View {
-    private static final int MIN_RADIUS = 30;
-    private static final int MAX_RADIUS = 80;
+//    private static final int MIN_RADIUS = 30;
+//    private static final int MAX_RADIUS = 80;
+    private static final int MIN_RADIUS = 60;
+    private static final int MAX_RADIUS = 120;
     private final Paint paint = new Paint();
     private final Random random = new Random();
     private final List<Circle> circles = new ArrayList<>();

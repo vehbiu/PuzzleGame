@@ -1,13 +1,16 @@
 package me.vehbi.puzzleGame.activity;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.MediaController;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.VideoView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
@@ -27,7 +30,6 @@ import me.vehbi.puzzleGame.view.BallView;
 public class GameActivity extends AppCompatActivity {
     private Difficulty difficulty;
     private TextView levelText;
-    private Button nextButton;
     private BallView ballView;
     private final ArrayList<String> steps = new ArrayList<>();
     private final ArrayList<String> currentSteps = new ArrayList<>();
@@ -39,9 +41,21 @@ public class GameActivity extends AppCompatActivity {
         difficulty = Difficulty.values()[getIntent().getIntExtra("difficulty", 0)];
 
         levelText = findViewById(R.id.level_indicator);
-        nextButton = findViewById(R.id.next_level_button);
+        Button nextButton = findViewById(R.id.next_level_button);
         nextButton.setOnClickListener(this::nextLevel);
 //        ((TextView)findViewById(R.id.test)).setText(difficulty.name());
+
+        if (getIntent().hasExtra("skibidi") && getIntent().getBooleanExtra("skibidi", true)) {
+            VideoView vw = (VideoView) findViewById(R.id.background_video_view);
+            vw.setOnPreparedListener(mp -> {
+                mp.setLooping(true);
+                mp.setVolume(0, 0);
+            });
+            vw.setVisibility(View.VISIBLE);
+            vw.setVideoURI(Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.skibidi));
+            vw.start();
+
+        }
 
         ballView = findViewById(R.id.ball_view);
         ballView.init(difficulty == Difficulty.EASY ? 4 : difficulty == Difficulty.MEDIUM ? 6 : 10);
@@ -105,7 +119,7 @@ public class GameActivity extends AppCompatActivity {
             Toast.makeText(this, "Wrong Step Bozo!", Toast.LENGTH_SHORT).show();
             Intent intent = new Intent(this, LostActivity.class);
             intent.putExtra("difficulty", difficulty.ordinal());
-            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+//            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
             finish();
         } else if (steps.size() == currentSteps.size()) {
