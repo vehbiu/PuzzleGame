@@ -1,16 +1,13 @@
 package me.vehbi.puzzleGame.activity;
 
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
-import android.widget.MediaController;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.widget.VideoView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
@@ -44,18 +41,6 @@ public class GameActivity extends AppCompatActivity {
         Button nextButton = findViewById(R.id.next_level_button);
         nextButton.setOnClickListener(this::nextLevel);
 //        ((TextView)findViewById(R.id.test)).setText(difficulty.name());
-
-        if (getIntent().hasExtra("skibidi") && getIntent().getBooleanExtra("skibidi", true)) {
-            VideoView vw = (VideoView) findViewById(R.id.background_video_view);
-            vw.setOnPreparedListener(mp -> {
-                mp.setLooping(true);
-                mp.setVolume(0, 0);
-            });
-            vw.setVisibility(View.VISIBLE);
-            vw.setVideoURI(Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.skibidi));
-            vw.start();
-
-        }
 
         ballView = findViewById(R.id.ball_view);
         ballView.init(difficulty == Difficulty.EASY ? 4 : difficulty == Difficulty.MEDIUM ? 6 : 10);

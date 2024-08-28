@@ -6,14 +6,6 @@
     android:layout_height="match_parent"
     android:background="@color/dark_background_color">
 
-    <VideoView
-        android:id="@+id/background_video_view"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_gravity="center"
-        android:alpha="0.25"
-        android:visibility="gone" />
-
     <me.vehbi.puzzleGame.view.BallView
         android:id="@+id/ball_view"
         android:layout_width="0dp"
